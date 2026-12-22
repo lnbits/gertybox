@@ -1,0 +1,69 @@
+package lnbits:extension;
+
+interface host {
+    record page-request {
+        table: string, filters-json: string, search: string, search-fields: list<string>,
+        sort-by: string, descending: bool, limit: u32, offset: u32,
+    }
+    record page { rows-json: string, total: u64 }
+    record read-request { table: string, id: string }
+    record row { data-json: option<string> }
+    record write-request { table: string, data-json: string }
+    record written { ok: bool }
+    record time { timestamp: u64 }
+    record id-request { prefix: string }
+    record identifier { id: string }
+    storage-get-paginated: func(request: page-request) -> page;
+    storage-get: func(request: read-request) -> row;
+    storage-set: func(request: write-request) -> written;
+    storage-delete: func(request: read-request) -> written;
+    now: func() -> time;
+    random-id: func(request: id-request) -> identifier;
+
+    record wallet-filter { wallet-type: option<string> }
+    record wallet { id: string, name: string }
+    record wallet-list { wallets: list<wallet> }
+    record wallet-request { wallet-id: string }
+    record balance { balance-msat: s64 }
+    record list-payments-request {
+        wallet-id: string, limit: option<u32>, cursor: option<string>,
+        %from: option<u32>, to: option<u32>, direction: option<string>,
+        status: option<string>, tag: option<string>,
+    }
+    record payment { amount-msat: s64, fee-msat: u64, status: string, timestamp: u32 }
+    record payments { items: list<payment>, next-cursor: option<string> }
+    list-user-wallets: func(request: wallet-filter) -> wallet-list;
+    wallet-balance: func(request: wallet-request) -> balance;
+    list-payments: func(request: list-payments-request) -> payments;
+}
+
+interface scheduler {
+    record settings {
+        id: option<string>, handler: string, cron-expression: string, timezone: string,
+        payload-json: string, enabled: bool, scope: string,
+    }
+    record job { schedule-json: string }
+    record delete-request { id: string, scope: string }
+    record delete-result { deleted: bool }
+    set-schedule: func(request: settings) -> job;
+    delete-schedule: func(request: delete-request) -> delete-result;
+}
+
+interface utils-currencies {
+    record code { currency: string }
+    record quote { price: f64 }
+    rate: func(request: code) -> quote;
+}
+
+world gertybox {
+    import host;
+    import scheduler;
+    import utils-currencies;
+    export list-devices: func(request: string) -> string;
+    export save-device: func(request: string) -> string;
+    export delete-device: func(request: string) -> string;
+    export device-page: func(request: string) -> string;
+    export device-image: func(request: string) -> string;
+    export preview: func(request: string) -> string;
+    export refresh-wallet: func(request: string) -> string;
+}

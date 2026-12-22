@@ -1,0 +1,122 @@
+{
+  "id": "gertybox",
+  "name": "Gertybox",
+  "short_description": "Rotate Bitcoin prices, Satoshi quotes and wallet charts on Gerty displays.",
+  "tile": "/gertybox/static/gerty.png",
+  "version": "0.1.0",
+  "min_lnbits_version": "1.8.0-rc1",
+  "extension_type": "wasm",
+  "wasm": {
+    "module": "wasm/module.wasm",
+    "wit": "wasm/gertybox.wit",
+    "world": "gertybox",
+    "exports": [
+      {"name": "list-devices", "visibility": "authenticated"},
+      {"name": "save-device", "visibility": "authenticated", "sync": true},
+      {"name": "delete-device", "visibility": "authenticated", "sync": true},
+      {"name": "preview", "visibility": "authenticated", "sync": true},
+      {"name": "device-page", "visibility": "public", "sync": true},
+      {"name": "device-image", "visibility": "public"},
+      {"name": "refresh-wallet", "visibility": "event", "sync": true}
+    ]
+  },
+  "ui_routes": [
+    {"path": "/gertybox", "entrypoint": "ui/index.html", "auth": "user"}
+  ],
+  "api_routes": [
+    {
+      "method": "GET",
+      "path": "/devices",
+      "export": "list-devices",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "POST",
+      "path": "/devices",
+      "export": "save-device",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "DELETE",
+      "path": "/devices/{id}",
+      "export": "delete-device",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/devices/{id}/preview/{page}",
+      "export": "preview",
+      "auth": "user",
+      "response_mode": "http"
+    },
+    {
+      "method": "GET",
+      "path": "/pages/{id}/{token}",
+      "export": "device-page",
+      "auth": "public",
+      "response_mode": "http",
+      "ownerContext": {"table": "devices", "idParam": "id"}
+    },
+    {
+      "method": "GET",
+      "path": "/pages/{id}/{token}/{page}",
+      "export": "device-page",
+      "auth": "public",
+      "response_mode": "http",
+      "ownerContext": {"table": "devices", "idParam": "id"}
+    },
+    {
+      "method": "GET",
+      "path": "/images/{id}/{revision}.png",
+      "export": "device-image",
+      "auth": "public",
+      "response_mode": "http",
+      "ownerContext": {"table": "devices", "idParam": "id"}
+    }
+  ],
+  "permissions": [
+    {
+      "id": "ext.storage.read",
+      "description": "Read your devices and the latest screen snapshots."
+    },
+    {
+      "id": "ext.storage.write",
+      "description": "Keep device settings and snapshots in your own storage."
+    },
+    {
+      "id": "ext.download",
+      "description": "Serve PNG images to paired displays."
+    },
+    {
+      "id": "utils.basic",
+      "description": "Read the Bitcoin exchange rate from LNbits."
+    },
+    {
+      "id": "wallet.list",
+      "description": "Choose one of your Lightning wallets for a display."
+    },
+    {
+      "id": "wallet.balance.read",
+      "description": "Read the selected wallet balance to draw its chart."
+    },
+    {
+      "id": "wallet.payments.read",
+      "description": "Calculate daily closing balances from the last 30 UTC days."
+    },
+    {
+      "id": "scheduler.user",
+      "description": "Update balances every five minutes for devices with a wallet screen.",
+      "policies": [
+        {
+          "handler": "refresh-wallet",
+          "cron_expression": "*/5 * * * *",
+          "timezone": "UTC",
+          "max_jobs_per_user": 10
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gertybox</title>
+    <link rel="stylesheet" href="/ext-assets/gertybox/style.css" />
+    <script defer src="/ext-assets/gertybox/app.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">Bitcoin displays</p>
+          <h1>Gertybox</h1>
+        </div>
+        <button id="new" type="button">+ Add display</button>
+      </header>
+      <p role="status" id="status">Connecting to LNbits…</p>
+      <div class="columns">
+        <section>
+          <fieldset id="editor" disabled>
+            <legend>Display settings</legend>
+            <label>Display<select id="devices"></select></label>
+            <label
+              >Name<input
+                id="name"
+                required
+                maxlength="64"
+                placeholder="Desk display"
+            /></label>
+            <label
+              >Screen size
+              <select id="profile">
+                <option value="epaper_960x540">E-paper · 960 × 540</option>
+                <option value="epaper_800x480">E-paper · 800 × 480</option>
+                <option value="colour_480x320">Colour · 480 × 320</option>
+                <option value="colour_480x272">Colour · 480 × 272</option>
+                <option value="colour_240x240">Colour · 240 × 240</option>
+              </select>
+            </label>
+            <label
+              >Seconds per screen<input
+                type="number"
+                id="refresh"
+                required
+                min="1"
+                max="4294967295"
+                step="1"
+                value="300"
+            /></label>
+            <h2>Screen rotation</h2>
+            <label class="choice"
+              ><input type="checkbox" value="fun_satoshi_quotes" checked />
+              Satoshi quotes</label
+            >
+            <label class="choice"
+              ><input
+                type="checkbox"
+                id="price"
+                value="fun_exchange_market_rate"
+              />
+              Bitcoin price</label
+            >
+            <label id="currency-field" hidden
+              >Currency
+              <select id="currency">
+                <option>USD</option>
+                <option>EUR</option>
+                <option>GBP</option>
+                <option>CAD</option>
+                <option>AUD</option>
+                <option>BRL</option>
+                <option>CHF</option>
+                <option>JPY</option>
+                <option>RON</option>
+              </select>
+            </label>
+            <label class="choice"
+              ><input type="checkbox" id="history" value="wallet_history" />
+              30-day wallet history</label
+            >
+            <div id="wallet-field" hidden>
+              <label>Lightning wallet<select id="wallet"></select></label>
+              <p>
+                Anyone with the device URL can see the balance chart. Changing
+                wallets replaces the URL. Updates run every five minutes.
+              </p>
+            </div>
+            <div class="actions">
+              <button type="button" class="primary" id="save">
+                Save display
+              </button>
+              <button type="button" id="remove" hidden>Delete</button>
+            </div>
+          </fieldset>
+        </section>
+        <section>
+          <h2>Saved preview</h2>
+          <div class="screen">
+            <img id="image" alt="Current Gertybox screen" hidden />
+            <p id="placeholder">Save a display to preview its screens.</p>
+          </div>
+          <div class="actions" id="pager" hidden>
+            <button type="button" id="previous" aria-label="Previous screen">
+              ←
+            </button>
+            <span id="position"></span>
+            <button type="button" id="next" aria-label="Next screen">→</button>
+          </div>
+          <div id="pairing" hidden>
+            <h2>Pair your device</h2>
+            <p>
+              Set the page URL on your display. Keep it private. Replacing it
+              disconnects devices using the previous link.
+            </p>
+            <details>
+              <summary>Show private device URL</summary>
+              <input id="url" aria-label="Private device URL" readonly />
+              <p>Select the URL and copy it to your device settings.</p>
+            </details>
+            <button type="button" id="rotate">Replace URL</button>
+          </div>
+        </section>
+      </div>
+      <dialog id="confirm">
+        <p id="question"></p>
+        <div class="actions">
+          <button type="button" id="cancel">Cancel</button>
+          <button type="button" id="continue" class="primary">Continue</button>
+        </div>
+      </dialog>
+    </main>
+  </body>
+</html>
